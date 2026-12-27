@@ -86,7 +86,7 @@ func TestUpdateClientPropagatesErrorBody(t *testing.T) {
 		t.Fatalf("new client: %v", err)
 	}
 
-	_, err = cli.UpdateClient(context.Background(), "missing", admin.UpdateClientRequest{Name: strPtr("new")})
+	_, err = cli.UpdateClient(context.Background(), "missing", admin.UpdateClientRequest{Name: new("new")})
 	if err == nil || !strings.Contains(err.Error(), "not found") {
 		t.Fatalf("expected propagated error, got %v", err)
 	}
@@ -111,5 +111,3 @@ func TestErrorJSONShape(t *testing.T) {
 		t.Fatalf("expected json error to be parsed, got %v", err)
 	}
 }
-
-func strPtr(s string) *string { return &s }
