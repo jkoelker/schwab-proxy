@@ -201,10 +201,10 @@ func (s *Storage) SetClientAssertionJWT(_ context.Context, _ string, _ time.Time
 func (s *Storage) CreateAuthorizeCodeSession(ctx context.Context, code string, req fosite.Requester) error {
 	// Store essential data fields from the requester (like fosite example but for persistence)
 	data := map[string]any{
-		"client_id":          req.GetClient().GetID(),
+		keyClientID:          req.GetClient().GetID(),
 		"granted_scopes":     req.GetGrantedScopes(),
 		"requested_scopes":   req.GetRequestedScopes(),
-		"requested_at":       req.GetRequestedAt().Format(time.RFC3339),
+		keyRequestedAt:       req.GetRequestedAt().Format(time.RFC3339),
 		"request_id":         req.GetID(),
 		"form":               req.GetRequestForm(),
 		"requested_audience": req.GetRequestedAudience(),
@@ -276,10 +276,10 @@ func (s *Storage) InvalidateAuthorizeCodeSession(_ context.Context, code string)
 
 func (s *Storage) CreateAccessTokenSession(_ context.Context, signature string, req fosite.Requester) error {
 	data := map[string]any{
-		"client_id":    req.GetClient().GetID(),
-		"scopes":       req.GetGrantedScopes(),
-		"session":      req.GetSession(),
-		"requested_at": req.GetRequestedAt(),
+		keyClientID:    req.GetClient().GetID(),
+		keyScopes:      req.GetGrantedScopes(),
+		keySession:     req.GetSession(),
+		keyRequestedAt: req.GetRequestedAt(),
 	}
 
 	if err := s.storage.Set("access:"+signature, data, s.cfg.OAuth2AccessTokenExpiry); err != nil {
@@ -301,7 +301,7 @@ func (s *Storage) GetAccessTokenSession(
 		return nil, fmt.Errorf("failed to get access token: %w", err)
 	}
 
-	clientID, ok := data["client_id"].(string)
+	clientID, ok := data[keyClientID].(string)
 	if !ok {
 		return nil, fosite.ErrNotFound
 	}
@@ -315,7 +315,7 @@ func (s *Storage) GetAccessTokenSession(
 	req.Client = client
 	req.Session = session
 
-	if scopes, ok := data["scopes"].([]any); ok {
+	if scopes, ok := data[keyScopes].([]any); ok {
 		for _, scope := range scopes {
 			if scopeStr, ok := scope.(string); ok {
 				req.GrantScope(scopeStr)
@@ -341,10 +341,10 @@ func (s *Storage) CreateRefreshTokenSession(
 	req fosite.Requester,
 ) error {
 	data := map[string]any{
-		"client_id":        req.GetClient().GetID(),
-		"scopes":           req.GetGrantedScopes(),
-		"session":          req.GetSession(),
-		"requested_at":     req.GetRequestedAt(),
+		keyClientID:        req.GetClient().GetID(),
+		keyScopes:          req.GetGrantedScopes(),
+		keySession:         req.GetSession(),
+		keyRequestedAt:     req.GetRequestedAt(),
 		"access_signature": accessSignature,
 	}
 
@@ -367,7 +367,7 @@ func (s *Storage) GetRefreshTokenSession(
 		return nil, fmt.Errorf("failed to get refresh token: %w", err)
 	}
 
-	clientID, ok := data["client_id"].(string)
+	clientID, ok := data[keyClientID].(string)
 	if !ok {
 		return nil, fosite.ErrNotFound
 	}
@@ -381,7 +381,7 @@ func (s *Storage) GetRefreshTokenSession(
 	req.Client = client
 	req.Session = session
 
-	if scopes, ok := data["scopes"].([]any); ok {
+	if scopes, ok := data[keyScopes].([]any); ok {
 		for _, scope := range scopes {
 			if scopeStr, ok := scope.(string); ok {
 				req.GrantScope(scopeStr)
@@ -439,10 +439,10 @@ func (s *Storage) RotateRefreshToken(_ context.Context, _ string, refreshTokenSi
 
 func (s *Storage) CreatePKCERequestSession(_ context.Context, signature string, req fosite.Requester) error {
 	data := map[string]any{
-		"client_id":    req.GetClient().GetID(),
-		"scopes":       req.GetGrantedScopes(),
-		"session":      req.GetSession(),
-		"requested_at": req.GetRequestedAt(),
+		keyClientID:    req.GetClient().GetID(),
+		keyScopes:      req.GetGrantedScopes(),
+		keySession:     req.GetSession(),
+		keyRequestedAt: req.GetRequestedAt(),
 	}
 
 	if err := s.storage.Set("pkce:"+signature, data, s.cfg.OAuth2AuthCodeExpiry); err != nil {
@@ -464,7 +464,7 @@ func (s *Storage) GetPKCERequestSession(
 		return nil, fmt.Errorf("failed to get PKCE request: %w", err)
 	}
 
-	clientID, ok := data["client_id"].(string)
+	clientID, ok := data[keyClientID].(string)
 	if !ok {
 		return nil, fosite.ErrNotFound
 	}
@@ -478,7 +478,7 @@ func (s *Storage) GetPKCERequestSession(
 	req.Client = client
 	req.Session = session
 
-	if scopes, ok := data["scopes"].([]any); ok {
+	if scopes, ok := data[keyScopes].([]any); ok {
 		for _, scope := range scopes {
 			if scopeStr, ok := scope.(string); ok {
 				req.GrantScope(scopeStr)
@@ -503,6 +503,7 @@ func (s *Server) ValidateAccessToken(ctx context.Context, token string) (string,
 	// Fosite tokens have the format: ory_at_<prefix>.<signature>
 	parts := strings.Split(token, ".")
 	if len(parts) != expectedTokenParts {
+		//nolint:wrapcheck // Preserve Fosite's typed OAuth2 error.
 		return "", nil, fosite.ErrInvalidRequest.WithDescription("Invalid token format")
 	}
 
@@ -541,7 +542,7 @@ func (s *Storage) getAuthorizeCodeData(code string) (map[string]any, error) {
 
 // getClientFromData extracts client information from stored data.
 func (s *Storage) getClientFromData(ctx context.Context, data map[string]any) (fosite.Client, error) {
-	clientID, ok := data["client_id"].(string)
+	clientID, ok := data[keyClientID].(string)
 	if !ok {
 		return nil, fosite.ErrNotFound
 	}
@@ -591,7 +592,7 @@ func (s *Storage) restoreFormData(req *fosite.Request, data map[string]any) {
 
 // restoreTimestamp restores timestamp from stored data.
 func (s *Storage) restoreTimestamp(req *fosite.Request, data map[string]any) {
-	if requestedAt, ok := data["requested_at"].(string); ok {
+	if requestedAt, ok := data[keyRequestedAt].(string); ok {
 		if parsed, err := time.Parse(time.RFC3339, requestedAt); err == nil {
 			req.RequestedAt = parsed
 		}

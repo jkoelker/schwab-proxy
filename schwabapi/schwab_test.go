@@ -15,6 +15,12 @@ import (
 	"github.com/jkoelker/schwab-proxy/schwabapi"
 )
 
+const (
+	testAccessToken  = "test-access-token"
+	testBearer       = "Bearer"
+	testRefreshToken = "test-refresh-token"
+)
+
 // Mock token service for testing.
 type mockTokenService struct {
 	tokens        map[string]*oauth2.Token
@@ -118,9 +124,9 @@ func TestSchwabClient_Initialize(t *testing.T) {
 
 		// Set up existing token
 		tokenService.providerToken = &oauth2.Token{
-			AccessToken:  "test-access-token",
-			TokenType:    "Bearer",
-			RefreshToken: "test-refresh-token",
+			AccessToken:  testAccessToken,
+			TokenType:    testBearer,
+			RefreshToken: testRefreshToken,
 			Expiry:       time.Now().Add(time.Hour),
 		}
 
@@ -197,9 +203,9 @@ func TestSchwabClient_GetToken(t *testing.T) {
 
 		// Set up token
 		tokenService.providerToken = &oauth2.Token{
-			AccessToken:  "test-access-token",
-			TokenType:    "Bearer",
-			RefreshToken: "test-refresh-token",
+			AccessToken:  testAccessToken,
+			TokenType:    testBearer,
+			RefreshToken: testRefreshToken,
 			Expiry:       time.Now().Add(time.Hour),
 		}
 		// Initialize client with the token
@@ -213,7 +219,7 @@ func TestSchwabClient_GetToken(t *testing.T) {
 			t.Fatalf("Failed to get token: %v", err)
 		}
 
-		if token.AccessToken != "test-access-token" {
+		if token.AccessToken != testAccessToken {
 			t.Errorf("Expected access token 'test-access-token', got '%s'", token.AccessToken)
 		}
 	})
@@ -265,9 +271,9 @@ func TestSchwabClient_URLBuilding(t *testing.T) {
 
 	// Set up token so we can test URL building
 	tokenService.providerToken = &oauth2.Token{
-		AccessToken:  "test-access-token",
-		TokenType:    "Bearer",
-		RefreshToken: "test-refresh-token",
+		AccessToken:  testAccessToken,
+		TokenType:    testBearer,
+		RefreshToken: testRefreshToken,
 		Expiry:       time.Now().Add(time.Hour),
 	}
 	// Initialize the client with the token

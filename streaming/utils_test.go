@@ -7,6 +7,11 @@ import (
 	"github.com/jkoelker/schwab-proxy/streaming"
 )
 
+const (
+	testClientID   = "client_12345"
+	prefixedTestID = "client_12345_req_001"
+)
+
 func TestPrefixRequestID(t *testing.T) {
 	t.Parallel()
 
@@ -18,19 +23,19 @@ func TestPrefixRequestID(t *testing.T) {
 	}{
 		{
 			name:      "standard case",
-			clientID:  "client_12345",
+			clientID:  testClientID,
 			requestID: "req_001",
-			want:      "client_12345_req_001",
+			want:      prefixedTestID,
 		},
 		{
 			name:      "empty request ID",
-			clientID:  "client_12345",
+			clientID:  testClientID,
 			requestID: "",
 			want:      "client_12345_",
 		},
 		{
 			name:      "request ID with underscores",
-			clientID:  "client_12345",
+			clientID:  testClientID,
 			requestID: "req_with_underscores_123",
 			want:      "client_12345_req_with_underscores_123",
 		},
@@ -60,28 +65,28 @@ func TestUnprefixRequestID(t *testing.T) {
 	}{
 		{
 			name:          "standard case",
-			prefixedID:    "client_12345_req_001",
-			wantClientID:  "client_12345",
+			prefixedID:    prefixedTestID,
+			wantClientID:  testClientID,
 			wantRequestID: "req_001",
 			wantErr:       false,
 		},
 		{
 			name:          "request ID with underscores",
 			prefixedID:    "client_12345_req_with_underscores_123",
-			wantClientID:  "client_12345",
+			wantClientID:  testClientID,
 			wantRequestID: "req_with_underscores_123",
 			wantErr:       false,
 		},
 		{
 			name:          "empty request ID",
 			prefixedID:    "client_12345_",
-			wantClientID:  "client_12345",
+			wantClientID:  testClientID,
 			wantRequestID: "",
 			wantErr:       false,
 		},
 		{
 			name:          "invalid format - missing parts",
-			prefixedID:    "client_12345",
+			prefixedID:    testClientID,
 			wantClientID:  "",
 			wantRequestID: "",
 			wantErr:       true,
@@ -146,7 +151,7 @@ func TestIsPrefixedRequestID(t *testing.T) {
 	}{
 		{
 			name:      "valid prefixed ID",
-			requestID: "client_12345_req_001",
+			requestID: prefixedTestID,
 			want:      true,
 		},
 		{
@@ -156,7 +161,7 @@ func TestIsPrefixedRequestID(t *testing.T) {
 		},
 		{
 			name:      "invalid - missing parts",
-			requestID: "client_12345",
+			requestID: testClientID,
 			want:      false,
 		},
 		{

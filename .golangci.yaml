@@ -10,6 +10,7 @@ linters:
   disable:
     - depguard
     - exhaustruct
+    - exhaustruct_v5
     - noinlineerr
 
   settings:
