@@ -13,7 +13,7 @@ require (
 	github.com/ory/fosite v0.49.0
 	github.com/prometheus/client_golang v1.25.0
 	github.com/stretchr/testify v1.12.1
-	github.com/urfave/cli/v3 v3.8.0
+	github.com/urfave/cli/v3 v3.17.1
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/exporters/prometheus v0.70.0
 	go.opentelemetry.io/otel/metric v1.48.0
