@@ -7,6 +7,12 @@ import (
 	"github.com/jkoelker/schwab-proxy/middleware"
 )
 
+const (
+	testClientIP     = "192.168.1.100"
+	testRemoteAddr   = "10.0.0.1:12345"
+	testForwardedFor = "X-Forwarded-For"
+)
+
 func TestGetRealIP(t *testing.T) {
 	t.Parallel()
 
@@ -18,55 +24,55 @@ func TestGetRealIP(t *testing.T) {
 	}{
 		{
 			name:       "X-Real-IP present",
-			headers:    map[string]string{"X-Real-IP": "192.168.1.100"},
-			remoteAddr: "10.0.0.1:12345",
-			expected:   "192.168.1.100",
+			headers:    map[string]string{"X-Real-IP": testClientIP},
+			remoteAddr: testRemoteAddr,
+			expected:   testClientIP,
 		},
 		{
 			name:       "X-Forwarded-For single IP",
-			headers:    map[string]string{"X-Forwarded-For": "192.168.1.100"},
-			remoteAddr: "10.0.0.1:12345",
-			expected:   "192.168.1.100",
+			headers:    map[string]string{testForwardedFor: testClientIP},
+			remoteAddr: testRemoteAddr,
+			expected:   testClientIP,
 		},
 		{
 			name:       "X-Forwarded-For multiple IPs",
-			headers:    map[string]string{"X-Forwarded-For": "192.168.1.100, 10.0.0.2, 10.0.0.3"},
-			remoteAddr: "10.0.0.1:12345",
-			expected:   "192.168.1.100",
+			headers:    map[string]string{testForwardedFor: "192.168.1.100, 10.0.0.2, 10.0.0.3"},
+			remoteAddr: testRemoteAddr,
+			expected:   testClientIP,
 		},
 		{
 			name:       "CF-Connecting-IP present",
-			headers:    map[string]string{"Cf-Connecting-Ip": "192.168.1.100"},
-			remoteAddr: "10.0.0.1:12345",
-			expected:   "192.168.1.100",
+			headers:    map[string]string{"Cf-Connecting-Ip": testClientIP},
+			remoteAddr: testRemoteAddr,
+			expected:   testClientIP,
 		},
 		{
 			name:       "True-Client-IP present",
-			headers:    map[string]string{"True-Client-Ip": "192.168.1.100"},
-			remoteAddr: "10.0.0.1:12345",
-			expected:   "192.168.1.100",
+			headers:    map[string]string{"True-Client-Ip": testClientIP},
+			remoteAddr: testRemoteAddr,
+			expected:   testClientIP,
 		},
 		{
 			name:       "No headers - RemoteAddr with port",
 			headers:    map[string]string{},
 			remoteAddr: "192.168.1.100:12345",
-			expected:   "192.168.1.100",
+			expected:   testClientIP,
 		},
 		{
 			name:       "No headers - RemoteAddr without port",
 			headers:    map[string]string{},
-			remoteAddr: "192.168.1.100",
-			expected:   "192.168.1.100",
+			remoteAddr: testClientIP,
+			expected:   testClientIP,
 		},
 		{
 			name: "Priority: X-Real-IP over others",
 			headers: map[string]string{
-				"X-Real-IP":        "192.168.1.100",
-				"X-Forwarded-For":  "10.0.0.100",
+				"X-Real-IP":        testClientIP,
+				testForwardedFor:   "10.0.0.100",
 				"Cf-Connecting-Ip": "172.16.0.100",
 			},
-			remoteAddr: "10.0.0.1:12345",
-			expected:   "192.168.1.100",
+			remoteAddr: testRemoteAddr,
+			expected:   testClientIP,
 		},
 	}
 

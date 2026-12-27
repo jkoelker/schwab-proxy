@@ -8,6 +8,8 @@ import (
 	"github.com/jkoelker/schwab-proxy/storage"
 )
 
+const testReadScope = "read"
+
 func createTestStore(t *testing.T) (*storage.Store, func()) {
 	t.Helper()
 	// Initialize metrics for testing
@@ -43,7 +45,7 @@ func TestClientServiceCreateClient(t *testing.T) {
 		"Test Client",
 		"Test Description",
 		"http://localhost:3000/callback",
-		[]string{"read", "write"},
+		[]string{testReadScope, "write"},
 	)
 	if err != nil {
 		t.Fatalf("Failed to create client: %v", err)
@@ -75,7 +77,7 @@ func TestClientServiceGetClient(t *testing.T) {
 	service := auth.NewClientService(store)
 
 	// Create a client first
-	original, _ := service.CreateClient(t.Context(), "Get Test", "Desc", "http://localhost", []string{"read"})
+	original, _ := service.CreateClient(t.Context(), "Get Test", "Desc", "http://localhost", []string{testReadScope})
 
 	// Get the client
 	retrieved, err := service.GetClient(t.Context(), original.ID)
@@ -101,13 +103,19 @@ func TestClientServiceUpdateClient(t *testing.T) {
 	service := auth.NewClientService(store)
 
 	// Create a client
-	client, _ := service.CreateClient(t.Context(), "Update Test", "Original Desc", "http://localhost", []string{"read"})
+	client, _ := service.CreateClient(
+		t.Context(),
+		"Update Test",
+		"Original Desc",
+		"http://localhost",
+		[]string{testReadScope},
+	)
 
 	// Update the client
 	updates := map[string]any{
 		"name":        "Updated Name",
 		"description": "Updated Description",
-		"scopes":      []string{"read", "write", "admin"},
+		"scopes":      []string{testReadScope, "write", "admin"},
 	}
 
 	updated, err := service.UpdateClient(t.Context(), client.ID, updates)
@@ -137,7 +145,7 @@ func TestClientServiceDeleteClient(t *testing.T) {
 	service := auth.NewClientService(store)
 
 	// Create a client
-	client, _ := service.CreateClient(t.Context(), "Delete Test", "Desc", "http://localhost", []string{"read"})
+	client, _ := service.CreateClient(t.Context(), "Delete Test", "Desc", "http://localhost", []string{testReadScope})
 
 	// Delete the client
 	err := service.DeleteClient(client.ID)
@@ -167,7 +175,7 @@ func TestClientServiceListClients(t *testing.T) {
 			"List Test "+string(rune('A'+i)),
 			"Desc",
 			"http://localhost",
-			[]string{"read"},
+			[]string{testReadScope},
 		); err != nil {
 			t.Fatalf("Failed to create client: %v", err)
 		}

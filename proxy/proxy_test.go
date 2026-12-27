@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
 
 	"github.com/jkoelker/schwab-proxy/auth"
@@ -28,6 +29,13 @@ import (
 const (
 	// contentTypeJSON is the content type for JSON responses.
 	contentTypeJSON = "application/json"
+)
+
+const (
+	testCallbackURL = "http://localhost:3000/callback"
+	testReadScope   = "read"
+	testValueOne    = "value1"
+	testValueTwo    = "value2"
 )
 
 // MockProviderClient implements schwabapi.ProviderClient for testing.
@@ -163,11 +171,13 @@ func testCreateClient(t *testing.T, proxyInstance *proxy.APIProxy) {
 		createReq := proxy.CreateClientRequest{
 			Name:        "Test Client",
 			Description: "Test Description",
-			RedirectURI: "http://localhost:3000/callback",
-			Scopes:      []string{"read", "write"},
+			RedirectURI: testCallbackURL,
+			Scopes:      []string{testReadScope, "write"},
 		}
 
-		body, _ := json.Marshal(createReq)
+		body, err := json.Marshal(createReq)
+		require.NoError(t, err)
+
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/clients", bytes.NewBuffer(body))
 		req.Header.Set("Authorization", "Bearer test-admin-key")
 		req.Header.Set("Content-Type", "application/json")
@@ -200,8 +210,8 @@ func createOAuthClient(t *testing.T, proxyInstance *proxy.APIProxy) proxy.Client
 	createReq := proxy.CreateClientRequest{
 		Name:        "OAuth Test Client",
 		Description: "Client for OAuth token auth tests",
-		RedirectURI: "http://localhost:3000/callback",
-		Scopes:      []string{"read"},
+		RedirectURI: testCallbackURL,
+		Scopes:      []string{testReadScope},
 	}
 
 	body, err := json.Marshal(createReq)
@@ -239,11 +249,13 @@ func testListClients(t *testing.T, proxyInstance *proxy.APIProxy) {
 		createReq := proxy.CreateClientRequest{
 			Name:        "List Test Client",
 			Description: "Client for list test",
-			RedirectURI: "http://localhost:3000/callback",
-			Scopes:      []string{"read"},
+			RedirectURI: testCallbackURL,
+			Scopes:      []string{testReadScope},
 		}
 
-		body, _ := json.Marshal(createReq)
+		body, err := json.Marshal(createReq)
+		require.NoError(t, err)
+
 		createRequest := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/api/clients", bytes.NewBuffer(body))
 		createRequest.Header.Set("Authorization", "Bearer test-admin-key")
 		createRequest.Header.Set("Content-Type", "application/json")
@@ -493,7 +505,7 @@ func (m *MockProviderClientWithHeaders) Call(
 
 	// Add headers with multiple values
 	resp.Header["Content-Type"] = []string{contentTypeJSON}
-	resp.Header["X-Custom-Header"] = []string{"value1", "value2"}
+	resp.Header["X-Custom-Header"] = []string{testValueOne, testValueTwo}
 	resp.Header["Cache-Control"] = []string{"no-cache"}
 
 	return resp, nil
@@ -515,7 +527,7 @@ func TestResponseHeaderHandling(t *testing.T) {
 
 	// Add headers with multiple values
 	mockResponse.Header["Content-Type"] = []string{contentTypeJSON}
-	mockResponse.Header["X-Custom-Header"] = []string{"value1", "value2"}
+	mockResponse.Header["X-Custom-Header"] = []string{testValueOne, testValueTwo}
 	mockResponse.Header["Cache-Control"] = []string{"no-cache"}
 
 	// Simulate the header copying behavior from proxy.forwardRequest
@@ -588,7 +600,7 @@ func (m *MockTokenValidator) ValidateAccessToken(
 	token string,
 ) (string, []string, error) {
 	if token == m.validToken {
-		return "test-client", []string{"read"}, nil
+		return "test-client", []string{testReadScope}, nil
 	}
 
 	return "", nil, assert.AnError
@@ -638,8 +650,8 @@ func createTestHeaders() http.Header {
 	headers.Set("Authorization", "Bearer client-token")
 	headers.Set("Content-Type", contentTypeJSON)
 	headers.Set("X-Custom-Header", "custom-value")
-	headers.Add("X-Multi-Header", "value1")
-	headers.Add("X-Multi-Header", "value2")
+	headers.Add("X-Multi-Header", testValueOne)
+	headers.Add("X-Multi-Header", testValueTwo)
 	headers.Set("Accept", contentTypeJSON)
 	headers.Set("User-Agent", "test-client/1.0")
 	headers.Set("Host", "malicious.host")
@@ -694,7 +706,7 @@ func TestRequestHeaderHandling(t *testing.T) {
 	verifyHeaderCount(t, req.Header, "Content-Type", 1)
 	verifyHeader(t, req.Header, "Content-Type", contentTypeJSON)
 	verifyHeader(t, req.Header, "X-Custom-Header", "custom-value")
-	verifyMultiValueHeader(t, req.Header, "X-Multi-Header", []string{"value1", "value2"})
+	verifyMultiValueHeader(t, req.Header, "X-Multi-Header", []string{testValueOne, testValueTwo})
 	verifyHeader(t, req.Header, "Accept", contentTypeJSON)
 	verifyHeader(t, req.Header, "User-Agent", "test-client/1.0")
 	verifyHeader(t, req.Header, "Authorization", "Bearer provider-token")

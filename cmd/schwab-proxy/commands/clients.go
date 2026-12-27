@@ -24,6 +24,11 @@ const (
 	noFieldsToUpdateMsg = "no fields provided to update"
 )
 
+const (
+	jsonOutputFlag  = "json"
+	jsonOutputUsage = "Output JSON"
+)
+
 var (
 	errAdminKeyRequired   = errors.New("admin key is required (flag --admin-key or env ADMIN_API_KEY)")
 	errActiveFlagConflict = errors.New(activeFlagConflict)
@@ -81,7 +86,7 @@ func clientsListCommand() *cli.Command {
 		Name:  "list",
 		Usage: "List clients",
 		Flags: []cli.Flag{
-			&cli.BoolFlag{Name: "json", Usage: "Output JSON"},
+			&cli.BoolFlag{Name: jsonOutputFlag, Usage: jsonOutputUsage},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			client, err := buildAdminClient(cmd)
@@ -94,7 +99,7 @@ func clientsListCommand() *cli.Command {
 				return fmt.Errorf("list clients: %w", err)
 			}
 
-			if cmd.Bool("json") {
+			if cmd.Bool(jsonOutputFlag) {
 				return printJSON(list)
 			}
 
@@ -123,7 +128,7 @@ func clientsCreateCommand() *cli.Command {
 			},
 			&cli.StringFlag{Name: "description", Usage: "Description"},
 			&cli.StringFlag{Name: "scopes", Usage: "Comma-separated scopes"},
-			&cli.BoolFlag{Name: "json", Usage: "Output JSON"},
+			&cli.BoolFlag{Name: jsonOutputFlag, Usage: jsonOutputUsage},
 			&cli.BoolFlag{Name: "quiet", Usage: "Print only id and secret"},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -145,7 +150,7 @@ func clientsCreateCommand() *cli.Command {
 				return fmt.Errorf("create client: %w", err)
 			}
 
-			if cmd.Bool("json") {
+			if cmd.Bool(jsonOutputFlag) {
 				return printJSON(resp)
 			}
 
@@ -175,7 +180,7 @@ func clientsGetCommand() *cli.Command {
 		Usage: "Get a client by ID",
 		Flags: []cli.Flag{
 			&cli.StringFlag{Name: "id", Usage: "Client ID", Required: true},
-			&cli.BoolFlag{Name: "json", Usage: "Output JSON"},
+			&cli.BoolFlag{Name: jsonOutputFlag, Usage: jsonOutputUsage},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			client, err := buildAdminClient(cmd)
@@ -188,7 +193,7 @@ func clientsGetCommand() *cli.Command {
 				return fmt.Errorf("get client: %w", err)
 			}
 
-			if cmd.Bool("json") {
+			if cmd.Bool(jsonOutputFlag) {
 				return printJSON(resp)
 			}
 
@@ -218,7 +223,7 @@ func clientsUpdateCommand() *cli.Command {
 			&cli.StringFlag{Name: "scopes", Usage: "Comma-separated scopes"},
 			&cli.BoolFlag{Name: "active", Usage: "Set client active"},
 			&cli.BoolFlag{Name: "inactive", Usage: "Set client inactive"},
-			&cli.BoolFlag{Name: "json", Usage: "Output JSON"},
+			&cli.BoolFlag{Name: jsonOutputFlag, Usage: jsonOutputUsage},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			client, err := buildAdminClient(cmd)
@@ -236,7 +241,7 @@ func clientsUpdateCommand() *cli.Command {
 				return fmt.Errorf("update client: %w", err)
 			}
 
-			if cmd.Bool("json") {
+			if cmd.Bool(jsonOutputFlag) {
 				return printJSON(resp)
 			}
 
@@ -282,7 +287,7 @@ func clientsRotateSecretCommand() *cli.Command {
 		Usage: "Rotate a client's secret and print the new value",
 		Flags: []cli.Flag{
 			&cli.StringFlag{Name: "id", Usage: "Client ID (or pass as positional)"},
-			&cli.BoolFlag{Name: "json", Usage: "Output JSON"},
+			&cli.BoolFlag{Name: jsonOutputFlag, Usage: jsonOutputUsage},
 			&cli.BoolFlag{Name: "quiet", Usage: "Print only id and secret"},
 		},
 		Action: func(ctx context.Context, cmd *cli.Command) error {
@@ -301,7 +306,7 @@ func clientsRotateSecretCommand() *cli.Command {
 				return fmt.Errorf("rotate client secret: %w", err)
 			}
 
-			if cmd.Bool("json") {
+			if cmd.Bool(jsonOutputFlag) {
 				return printJSON(resp)
 			}
 

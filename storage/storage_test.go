@@ -20,6 +20,8 @@ import (
 
 const testValue = "test-value"
 
+const testValueOne = "value1"
+
 // setupStore creates a new store with encryption for testing and registers cleanup.
 func setupStore(t *testing.T) *storage.Store {
 	t.Helper()
@@ -372,7 +374,7 @@ func TestStoreComplexDataTypes(t *testing.T) {
 			Timestamp: now,
 			Tags:      []string{"tag1", "tag2", "tag3"},
 			Metadata: map[string]string{
-				"key1": "value1",
+				"key1": testValueOne,
 				"key2": "value2",
 			},
 		},
@@ -699,7 +701,7 @@ func TestNewStoreWithMigration_MigrationRequired(t *testing.T) {
 	// Create legacy database with test data
 	legacyParams := kdf.LegacyPBKDF2Params()
 	testData := map[string]any{
-		"test:1":   "value1",
+		"test:1":   testValueOne,
 		"test:2":   "value2",
 		"client:1": map[string]string{"name": "client1"},
 	}

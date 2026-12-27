@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/dgraph-io/badger/v4"
+	"github.com/stretchr/testify/require"
 
 	"github.com/jkoelker/schwab-proxy/auth"
 	"github.com/jkoelker/schwab-proxy/kdf"
@@ -19,6 +20,12 @@ import (
 )
 
 const testClient = "test-client"
+
+const (
+	clientIDKey       = "client_id"
+	scopesKey         = "scopes"
+	testOfflineAccess = "offline_access"
+)
 
 //nolint:cyclop // This is a test file, cyclomatic complexity is not a concern here.
 func TestMigration_LegacyToDefault(t *testing.T) {
@@ -34,18 +41,18 @@ func TestMigration_LegacyToDefault(t *testing.T) {
 	// Create test data with various key types
 	testData := map[string]any{
 		"client:test-client": auth.Client{
-			ID:     "test-client",
+			ID:     testClient,
 			Name:   "Test Client",
 			Secret: []byte("test-secret"),
 		},
 		"access:test-access-token": map[string]any{
-			"client_id": "test-client",
-			"scopes":    []string{"offline_access"},
+			clientIDKey: testClient,
+			scopesKey:   []string{testOfflineAccess},
 			"session":   map[string]any{"foo": "bar"},
 		},
 		"refresh:test-refresh": map[string]any{
-			"client_id":        "test-client",
-			"scopes":           []string{"offline_access"},
+			clientIDKey:        testClient,
+			scopesKey:          []string{testOfflineAccess},
 			"access_signature": "test-access-token",
 		},
 		"oauth:current": map[string]any{
@@ -55,7 +62,7 @@ func TestMigration_LegacyToDefault(t *testing.T) {
 		},
 		"auth:test-auth": map[string]string{
 			"code":      "auth-code",
-			"client_id": "test-client",
+			clientIDKey: testClient,
 		},
 	}
 
@@ -102,7 +109,7 @@ func TestMigration_LegacyToDefault(t *testing.T) {
 			t.Errorf("Failed to get migrated access token: %v", err)
 		}
 
-		if tokenData["client_id"] != testClient {
+		if tokenData[clientIDKey] != testClient {
 			t.Errorf("Access token data corrupted during migration")
 		}
 	})
@@ -115,7 +122,7 @@ func TestMigration_LegacyToDefault(t *testing.T) {
 			t.Errorf("Failed to get migrated refresh token: %v", err)
 		}
 
-		if tokenData["client_id"] != testClient {
+		if tokenData[clientIDKey] != testClient {
 			t.Errorf("Refresh token data corrupted during migration")
 		}
 	})
@@ -177,21 +184,21 @@ func TestMigration_WithTTL(t *testing.T) {
 	}{
 		"access:short-lived": {
 			value: map[string]any{
-				"client_id": "test-client",
-				"scopes":    []string{"offline_access"},
+				clientIDKey: testClient,
+				scopesKey:   []string{testOfflineAccess},
 			},
 			ttl: ttl1Hour,
 		},
 		"refresh:long-lived": {
 			value: map[string]any{
-				"client_id": "test-client",
-				"scopes":    []string{"offline_access"},
+				clientIDKey: testClient,
+				scopesKey:   []string{testOfflineAccess},
 			},
 			ttl: ttl24Hours,
 		},
 		"client:permanent": {
 			value: auth.Client{
-				ID:     "test-client",
+				ID:     testClient,
 				Name:   "Permanent Client",
 				Secret: []byte("test-secret"),
 			},
@@ -320,7 +327,7 @@ func TestMigration_CrossKDFTypes(t *testing.T) {
 
 			// Create test data
 			testData := map[string]any{
-				"test:key1": "value1",
+				"test:key1": testValueOne,
 				"test:key2": map[string]string{"nested": "value"},
 				"test:key3": []string{"array", "of", "values"},
 			}
@@ -350,8 +357,10 @@ func TestMigration_CrossKDFTypes(t *testing.T) {
 				}
 
 				// Compare JSON representations for complex types
-				expectedJSON, _ := json.Marshal(expectedValue)
-				actualJSON, _ := json.Marshal(actualValue)
+				expectedJSON, err := json.Marshal(expectedValue)
+				require.NoError(t, err)
+				actualJSON, err := json.Marshal(actualValue)
+				require.NoError(t, err)
 
 				if string(expectedJSON) != string(actualJSON) {
 					t.Errorf(
@@ -410,21 +419,21 @@ func TestMigration_LargeDataset(t *testing.T) {
 		case 1: // Access tokens
 			key = "access:" + randomString(t, 32)
 			value = map[string]any{
-				"client_id": "client-" + randomString(t, 8),
-				"scopes":    []string{"offline_access"},
+				clientIDKey: "client-" + randomString(t, 8),
+				scopesKey:   []string{testOfflineAccess},
 			}
 		case 2: // Refresh tokens
 			key = "refresh:" + randomString(t, 32)
 			value = map[string]any{
-				"client_id":        "client-" + randomString(t, 8),
-				"scopes":           []string{"offline_access"},
+				clientIDKey:        "client-" + randomString(t, 8),
+				scopesKey:          []string{testOfflineAccess},
 				"access_signature": randomString(t, 32),
 			}
 		case 3: // Auth codes
 			key = "auth:" + randomString(t, 16)
 			value = map[string]string{
 				"code":      randomString(t, 32),
-				"client_id": "client-" + randomString(t, 8),
+				clientIDKey: "client-" + randomString(t, 8),
 			}
 		case 4: // Generic data
 			key = "data:" + randomString(t, 16)

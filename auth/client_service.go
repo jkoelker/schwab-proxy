@@ -153,7 +153,7 @@ func (s *ClientService) applyIndividualUpdate(client *Client, key string, value 
 		s.updateClientDescription(client, value)
 	case "redirect_uri":
 		s.updateClientRedirectURI(client, value)
-	case "scopes":
+	case keyScopes:
 		s.updateClientScopes(client, value)
 	case "active":
 		s.updateClientActive(client, value)

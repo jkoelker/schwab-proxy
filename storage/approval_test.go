@@ -10,6 +10,13 @@ import (
 	"github.com/jkoelker/schwab-proxy/storage"
 )
 
+const (
+	testSubject     = "user123"
+	testReadScope   = "read"
+	testCallbackURL = "https://example.com/callback"
+	testState       = "test-state"
+)
+
 func TestApprovalQueue(t *testing.T) {
 	t.Parallel()
 
@@ -21,10 +28,10 @@ func TestApprovalQueue(t *testing.T) {
 		approval := &storage.ApprovalRequest{
 			ID:                  "test-approval-1",
 			ClientID:            "test-client-1",
-			Subject:             "user123",
-			Scopes:              []string{"read", "write"},
-			RedirectURI:         "https://example.com/callback",
-			State:               "test-state",
+			Subject:             testSubject,
+			Scopes:              []string{testReadScope, "write"},
+			RedirectURI:         testCallbackURL,
+			State:               testState,
 			CodeChallenge:       "challenge123",
 			CodeChallengeMethod: "S256",
 			CreatedAt:           time.Now(),
@@ -63,10 +70,10 @@ func TestApprovalQueue(t *testing.T) {
 		approval := &storage.ApprovalRequest{
 			ID:          "test-approval-delete",
 			ClientID:    "test-client-1",
-			Subject:     "user123",
-			Scopes:      []string{"read"},
-			RedirectURI: "https://example.com/callback",
-			State:       "test-state",
+			Subject:     testSubject,
+			Scopes:      []string{testReadScope},
+			RedirectURI: testCallbackURL,
+			State:       testState,
 			CreatedAt:   time.Now(),
 			ExpiresAt:   time.Now().Add(10 * time.Minute),
 		}
@@ -97,8 +104,8 @@ func TestApprovalQueue(t *testing.T) {
 				ID:          "list-test-1",
 				ClientID:    "client-1",
 				Subject:     "user1",
-				Scopes:      []string{"read"},
-				RedirectURI: "https://example.com/callback",
+				Scopes:      []string{testReadScope},
+				RedirectURI: testCallbackURL,
 				State:       "state1",
 				CreatedAt:   time.Now(),
 				ExpiresAt:   time.Now().Add(10 * time.Minute),
@@ -108,7 +115,7 @@ func TestApprovalQueue(t *testing.T) {
 				ClientID:    "client-2",
 				Subject:     "user2",
 				Scopes:      []string{"write"},
-				RedirectURI: "https://example.com/callback",
+				RedirectURI: testCallbackURL,
 				State:       "state2",
 				CreatedAt:   time.Now(),
 				ExpiresAt:   time.Now().Add(10 * time.Minute),
@@ -142,11 +149,11 @@ func TestApprovalQueue(t *testing.T) {
 
 		approval := &storage.ApprovalRequest{
 			ID:          "expired-approval",
-			ClientID:    "test-client",
-			Subject:     "user123",
-			Scopes:      []string{"read"},
-			RedirectURI: "https://example.com/callback",
-			State:       "test-state",
+			ClientID:    testClient,
+			Subject:     testSubject,
+			Scopes:      []string{testReadScope},
+			RedirectURI: testCallbackURL,
+			State:       testState,
 			CreatedAt:   time.Now().Add(-20 * time.Minute),
 			ExpiresAt:   time.Now().Add(-10 * time.Minute), // Already expired
 		}
@@ -162,11 +169,11 @@ func TestApprovalQueue(t *testing.T) {
 
 		approval := &storage.ApprovalRequest{
 			ID:          "ttl-test",
-			ClientID:    "test-client",
-			Subject:     "user123",
-			Scopes:      []string{"read"},
-			RedirectURI: "https://example.com/callback",
-			State:       "test-state",
+			ClientID:    testClient,
+			Subject:     testSubject,
+			Scopes:      []string{testReadScope},
+			RedirectURI: testCallbackURL,
+			State:       testState,
 			CreatedAt:   time.Now(),
 			ExpiresAt:   time.Now().Add(2 * time.Second), // Short TTL for testing
 		}
