@@ -5,21 +5,35 @@
     ':disableRateLimiting',
     ':semanticCommits',
   ],
-  dependencyDashboard: true,
+  dependencyDashboard: {
+    enabled: true,
+  },
+  rebaseWhen: 'behind-base-branch',
   postUpdateOptions: [
     'gomodTidy',
   ],
-  customManagers: [
+  packageRules: [
     {
-      customType: 'regex',
-      description: 'Update Alpine APK packages in Containerfile.devkit',
-      managerFilePatterns: [
-        '/Containerfile\\.devkit$/',
+      description: 'Keep Alpine devkit APK pins in sync with the devkit base image branch',
+      matchManagers: [
+        'dockerfile',
       ],
-      matchStrings: [
-        '#\\s*renovate:\\s*datasource=(?<datasource>.*?) depName=(?<depName>.*?)( versioning=(?<versioning>.*?))?\\nARG .*?="(?<currentValue>.*)"',
+      matchDatasources: [
+        'apk',
       ],
-      versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}loose{{/if}}',
+      matchFileNames: [
+        'Containerfile.devkit',
+      ],
+      registryUrls: [
+        'https://dl-cdn.alpinelinux.org/alpine?branch=v3.23&components=main,community&arch=x86_64',
+      ],
+      groupName: 'Alpine devkit packages',
+      groupSlug: 'alpine-devkit-packages',
+      groupSingleUpdates: true,
+      separateMajorMinor: false,
+      separateMinorPatch: false,
+      separateMultipleMajor: false,
+      separateMultipleMinor: false,
     },
   ],
 }
