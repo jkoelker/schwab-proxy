@@ -1,6 +1,6 @@
 module github.com/jkoelker/schwab-proxy
 
-go 1.25.0
+go 1.26.0
 
 tool gotest.tools/gotestsum
 
