@@ -1,7 +1,7 @@
 # Get as many dependencies from official container images as possible so
 # Renovate can keep them current for us.
 FROM docker.io/golangci/golangci-lint:v2.16.0@sha256:8e228091f8898f4c47250baee41ec2a45efe3a4e8d34872a3d041b05ce86ff93 as golangci-lint
-FROM ghcr.io/hadolint/hadolint:v2.18.0@sha256:e4093683fae651e75680fc691340cc9c1b800f207c9f7a87e60d25658bd8ae57 as hadolint
+FROM ghcr.io/hadolint/hadolint:v2.19.0@sha256:bc75d960fda2b159d4cb351f4c0858bc96b0084ec2620de1dd64a8311f2aa202 as hadolint
 FROM docker.io/golang:1.27.4-alpine3.23@sha256:f70850ef6ce341e8b6427f677049145d63c0b7ce002d4d7e3d464828b1b96dcd
 
 # Keep these exact pins on the Alpine branch used by the Go base image.
